@@ -4,6 +4,8 @@ A discrete-event simulator for a six-station manual assembly line, with a Stream
 
 Built jointly, as equal contributors, by Vedant Naik ([@naikv0889](https://github.com/naikv0889)) and Ayoub ([@AyoubHeydarzade](https://github.com/AyoubHeydarzade)).
 
+<img src="assets/simulator-dashboard-clean.png" width="100%" alt="Simulator dashboard after one run: throughput per hour, completed units, first-pass yield, the bottleneck station, and a table and bar chart of mean cycle time per station.">
+
 **Hosted demo:** <https://new-assembly-line-dkdhkwbckap.streamlit.app> (Streamlit Community Cloud). The demo is deployed from the [naikv0889/New-assembly-line](https://github.com/naikv0889/New-assembly-line) fork, which runs the same simulator with the dashboard saved as `app.py`. Free-tier apps sleep when idle: if you see a sleep page, click the wake-up button and give the app a minute to start.
 
 ## What it models
