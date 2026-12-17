@@ -6,10 +6,15 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from manual_line_sim import StationSpec, BufferSpec, ManualLineSim, default_line
+from manual_line_sim import StationSpec, BufferSpec, ManualLineSim, ExperimentHarness, default_line
 
 st.set_page_config(page_title="Manual Assembly Line — Simulator Dashboard", layout="wide")
 st.title("📦 Manual Assembly Line — Simulator Dashboard")
+
+# Placeholder for the run status. It holds its place on every rerun (and takes no
+# space when empty), so the tabs below do not shift position and reset to the
+# first tab when a status box appears or disappears.
+status_area = st.empty()
 
 # ---------------------------
 # Sidebar configuration
@@ -61,11 +66,9 @@ with st.sidebar:
         )
         station_specs.append(StationSpec(s.name, mean_ct=mean_ct, cv=cv, defect_risk=dr))
 
-    run_col1, run_col2 = st.columns(2)
-    with run_col1:
-        start_btn = st.button("▶️ Start Simulation", use_container_width=True, type="primary")
-    with run_col2:
-        reset_btn = st.button("🔄 Reset", use_container_width=True)
+    # Stacked full-width buttons: side by side, "Start Simulation" was cut off.
+    start_btn = st.button("▶️ Start Simulation", use_container_width=True, type="primary")
+    reset_btn = st.button("🔄 Reset", use_container_width=True)
 
 # ---------------------------
 # Session state
@@ -88,12 +91,12 @@ if start_btn:
         camera_dropout=camera_dropout,
     )
     t0 = time.time()
-    with st.status("🚀 Starting simulation...", expanded=True) as status:
+    with status_area.status("🚀 Starting simulation...", expanded=True) as status:
         status.write("Initializing model and event queue…")
         status.update(label="▶️ Running discrete-event engine…", state="running")
         result = sim.run()
-        status.update(label="📊 Summarizing KPIs…", state="running")
-    wall_elapsed = time.time() - t0
+        wall_elapsed = time.time() - t0
+        status.update(label=f"✅ Simulation complete in {wall_elapsed:.2f}s", state="complete", expanded=False)
     st.toast(f"Simulation complete in {wall_elapsed:.2f}s", icon="✅")
     st.session_state.sim_result = result
     st.session_state.logs_df = result["logs"].copy()
@@ -107,7 +110,10 @@ wall_time = st.session_state.get("wall_time_s", None)
 # KPIs
 # ---------------------------
 with st.container():
-    kpi1, kpi2, kpi3, kpi4, kpi5, kpi6 = st.columns(6)
+    # Two rows so values are not cut off on narrower screens; the bottleneck
+    # station name is the longest value, so it gets a double-width column.
+    kpi1, kpi2, kpi3 = st.columns(3)
+    kpi4, kpi5, kpi6 = st.columns([2, 1, 1])
     if res is not None:
         kpi1.metric("Throughput / hr", f"{res['throughput_per_hour']:.1f}")
         kpi2.metric("Completed units", f"{res['completed']}")
